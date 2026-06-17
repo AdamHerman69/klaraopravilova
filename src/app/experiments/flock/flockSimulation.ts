@@ -29,6 +29,8 @@ export type FlockPresetId =
   | "agitated"
   | "wide";
 export type InteractionMode = "follow" | "avoid" | "predator";
+export type LogoLockMode = "off" | "freeze" | "zeroForce";
+export type FormationMode = "fieldGuide" | "targetSpring";
 
 export type FlockPreset = {
   label: string;
@@ -41,10 +43,15 @@ export type FlockPreset = {
 };
 
 export type FlockFormationSettings = {
+  formationMode: FormationMode;
   formationProgress: number;
   shapeA: FlockShapeId;
   shapeB: FlockShapeId;
-  shapeStrength: number;
+  holdStrength: number;
+  guideStrength: number;
+  tangentFlow: number;
+  settleStrength: number;
+  morphDurationMs: number;
   edgeEscape: number;
   livingHold: number;
   burstProgress: number;
@@ -65,6 +72,9 @@ export type FlockSettings = {
   mode: FlockMode;
   preset: FlockPresetId;
   interactionMode: InteractionMode;
+  logoLockMode: LogoLockMode;
+  locked: boolean;
+  settling: boolean;
   formation: FlockFormationSettings;
   mask: FlockMaskSettings;
   particleCount: number;
@@ -84,6 +94,15 @@ export type FlockMaskTarget = {
   points: Float32Array;
   count: number;
   softness: number;
+  centroidX: number;
+  centroidY: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  grid: Float32Array;
+  gridWidth: number;
+  gridHeight: number;
 };
 
 export type FlockMaskFields = {
@@ -148,7 +167,7 @@ export const FLOCK_PRESETS: Record<FlockPresetId, FlockPreset> = {
     label: "Tight murmuration",
     particleCounts: {
       boids: 1600,
-      flow: 7600,
+      flow: 12000,
       predator: 4200,
     },
     speed: 1,
@@ -316,6 +335,14 @@ export function stepFlock(
   dt: number,
   maskFields?: FlockMaskFields,
 ) {
+  if (
+    settings.locked &&
+    (settings.logoLockMode === "zeroForce" || settings.settling)
+  ) {
+    stepZeroForceHold(buffers, settings, cursor, elapsedTime, dt, maskFields);
+    return;
+  }
+
   if (settings.mode === "boids") {
     stepBoids(buffers, settings, cursor, elapsedTime, dt, maskFields);
     return;
@@ -618,22 +645,26 @@ function maskTarget(
   index: number,
   phase: number,
   elapsedTime: number,
+  stable: boolean,
 ): ShapeTarget | null {
   if (!field?.active || field.count <= 0) {
     return null;
   }
 
-  const drift = Math.floor(elapsedTime * 4 + phase * 13);
+  const drift = stable ? 0 : Math.floor(elapsedTime * 4 + phase * 13);
   const sampleIndex =
     Math.abs((index * 2654435761 + drift * 2246822519) | 0) % field.count;
   const sampleOffset = sampleIndex * 2;
   const targetX = field.points[sampleOffset];
   const targetY = field.points[sampleOffset + 1];
-  const softness = Math.max(0.15, field.softness);
+  const softness = stable
+    ? clamp(field.softness * 0.42, 0.05, 0.18)
+    : Math.max(0.15, field.softness);
+  const jitterTime = stable ? 0 : elapsedTime;
   const jitterX =
-    Math.sin(phase * 1.7 + elapsedTime * 0.52 + index * 0.011) * softness;
+    Math.sin(phase * 1.7 + jitterTime * 0.52 + index * 0.011) * softness;
   const jitterY =
-    Math.cos(phase * 1.3 + elapsedTime * 0.48 + index * 0.017) *
+    Math.cos(phase * 1.3 + jitterTime * 0.48 + index * 0.017) *
     softness *
     0.46;
   const dx = targetX + jitterX - x;
@@ -647,7 +678,40 @@ function maskTarget(
   };
 }
 
-function formationForce(
+function maskDensity(field: FlockMaskTarget | undefined, x: number, y: number) {
+  if (!field?.active || field.gridWidth <= 0 || field.gridHeight <= 0) {
+    return 0;
+  }
+
+  const u = (x + 13.5) / 27;
+  const v = 1 - (y + 5.6) / 11.2;
+
+  if (u < 0 || u > 1 || v < 0 || v > 1) {
+    return 0;
+  }
+
+  const gx = clamp(u * (field.gridWidth - 1), 0, field.gridWidth - 1);
+  const gy = clamp(v * (field.gridHeight - 1), 0, field.gridHeight - 1);
+  const x0 = Math.floor(gx);
+  const y0 = Math.floor(gy);
+  const x1 = Math.min(field.gridWidth - 1, x0 + 1);
+  const y1 = Math.min(field.gridHeight - 1, y0 + 1);
+  const tx = gx - x0;
+  const ty = gy - y0;
+  const a = field.grid[y0 * field.gridWidth + x0];
+  const b = field.grid[y0 * field.gridWidth + x1];
+  const c = field.grid[y1 * field.gridWidth + x0];
+  const d = field.grid[y1 * field.gridWidth + x1];
+
+  return (
+    a * (1 - tx) * (1 - ty) +
+    b * tx * (1 - ty) +
+    c * (1 - tx) * ty +
+    d * tx * ty
+  );
+}
+
+function fieldGuideForce(
   buffers: FlockBuffers,
   settings: FlockSettings,
   cursor: Vector3,
@@ -659,18 +723,116 @@ function formationForce(
   maskFields?: FlockMaskFields,
 ) {
   const formation = settings.formation;
-  const phaseA = buffers.phases[index] + elapsedTime * 0.2;
-  const phaseB = buffers.phases[index] - elapsedTime * 0.16;
+  const progress = clamp(formation.formationProgress, 0, 1);
+  const phaseA = buffers.phases[index] + elapsedTime * 0.04;
+  const phaseB = buffers.phases[index] - elapsedTime * 0.03;
   const shapeA =
-    maskTarget(maskFields?.a, x, y, index, phaseA, elapsedTime) ??
+    maskTarget(maskFields?.a, x, y, index, phaseA, elapsedTime, true) ??
     shapeTarget(formation.shapeA, x, y, index, phaseA);
   const shapeB =
-    maskTarget(maskFields?.b, x, y, index, phaseB, elapsedTime) ??
+    maskTarget(maskFields?.b, x, y, index, phaseB, elapsedTime, true) ??
+    shapeTarget(formation.shapeB, x, y, index, phaseB);
+  const active = shapeA.active || shapeB.active;
+
+  if (!active || (formation.holdStrength <= 0 && formation.guideStrength <= 0)) {
+    return [0, 0, 0] as const;
+  }
+
+  const fallback = { x, y, distance: 0 };
+  const fromTarget = shapeA.active ? shapeA : fallback;
+  const toTarget = shapeB.active ? shapeB : fallback;
+  const targetX = fromTarget.x + (toTarget.x - fromTarget.x) * progress;
+  const targetY = fromTarget.y + (toTarget.y - fromTarget.y) * progress;
+  const densityA = maskDensity(maskFields?.a, x, y);
+  const densityB = maskDensity(maskFields?.b, x, y);
+  const density = densityA + (densityB - densityA) * progress;
+  const dx = targetX - x;
+  const dy = targetY - y;
+  const distance = normalizeLength(dx, dy, 0);
+  const inside = clamp(density * 1.8, 0, 1);
+  const arrivalBoost = 1 + progress * progress * 1.65;
+  const guideStrength =
+    formation.guideStrength *
+    progress *
+    arrivalBoost *
+    (0.38 + (1 - inside) * 0.92);
+  const holdStrength = formation.holdStrength * (0.34 + inside * 0.34);
+  const tangentWave =
+    Math.sin(elapsedTime * 0.9 + buffers.phases[index] + index * 0.003) > 0
+      ? 1
+      : -1;
+  const tangentStrength =
+    formation.tangentFlow * progress * (0.05 + inside * 0.82);
+  const escapeBird = buffers.escapes[index] < formation.edgeEscape;
+  const escapeScale = escapeBird ? 0.35 : 1;
+  const living =
+    formation.livingHold *
+    (0.32 + Math.sin(elapsedTime * 1.1 + buffers.phases[index]) * 0.18);
+  const holdWaveX =
+    Math.sin(elapsedTime * 0.72 + y * 0.18 + buffers.phases[index]) * living;
+  const holdWaveY =
+    Math.cos(elapsedTime * 0.64 + x * 0.1 + buffers.phases[index]) * living;
+  const burst = clamp(formation.burstProgress, 0, 1);
+  const outwardLength = normalizeLength(x, y, z);
+  const burstScale = burst * burst * 0.22;
+  const cursorEscape = escapeBird
+    ? cursorForce(x, y, z, cursor, {
+        ...settings,
+        interactionMode: "avoid",
+        cursorForce: Math.max(settings.cursorForce, 0.9),
+      })
+    : ([0, 0, 0] as const);
+
+  return [
+    ((dx / distance) * guideStrength * 0.044 +
+      dx * holdStrength * 0.0065 +
+      (-dy / distance) * tangentStrength * tangentWave * 0.012 +
+      holdWaveX * 0.01) *
+      escapeScale +
+      cursorEscape[0] * 0.03 +
+      (x / outwardLength - y * 0.025) * burstScale,
+    ((dy / distance) * guideStrength * 0.044 +
+      dy * holdStrength * 0.0065 +
+      (dx / distance) * tangentStrength * tangentWave * 0.012 +
+      holdWaveY * 0.01) *
+      escapeScale +
+      cursorEscape[1] * 0.03 +
+      (y / outwardLength + x * 0.025) * burstScale,
+    (-z * progress * (0.004 + guideStrength * 0.006) +
+      cursorEscape[2] * 0.018 +
+      (z / outwardLength) * burstScale * 0.45),
+  ] as const;
+}
+
+function targetSpringFormationForce(
+  buffers: FlockBuffers,
+  settings: FlockSettings,
+  cursor: Vector3,
+  index: number,
+  x: number,
+  y: number,
+  z: number,
+  elapsedTime: number,
+  maskFields?: FlockMaskFields,
+) {
+  const formation = settings.formation;
+  const stableTargets = settings.locked && settings.logoLockMode !== "off";
+  const phaseA = stableTargets
+    ? buffers.phases[index]
+    : buffers.phases[index] + elapsedTime * 0.2;
+  const phaseB = stableTargets
+    ? buffers.phases[index]
+    : buffers.phases[index] - elapsedTime * 0.16;
+  const shapeA =
+    maskTarget(maskFields?.a, x, y, index, phaseA, elapsedTime, stableTargets) ??
+    shapeTarget(formation.shapeA, x, y, index, phaseA);
+  const shapeB =
+    maskTarget(maskFields?.b, x, y, index, phaseB, elapsedTime, stableTargets) ??
     shapeTarget(formation.shapeB, x, y, index, phaseB);
   const progress = clamp(formation.formationProgress, 0, 1);
   const active = shapeA.active || shapeB.active;
 
-  if (!active || formation.shapeStrength <= 0) {
+  if (!active || formation.holdStrength <= 0) {
     return [0, 0, 0] as const;
   }
 
@@ -683,14 +845,15 @@ function formationForce(
   const dy = targetY - y;
   const targetZ = z * (0.72 - progress * 0.28);
   const dz = targetZ - z;
-  const escapeBird = buffers.escapes[index] < formation.edgeEscape;
+  const escapeBird =
+    !stableTargets && buffers.escapes[index] < formation.edgeEscape;
   const escapeScale = escapeBird ? 0.18 : 1;
   const living =
-    formation.livingHold *
+    (stableTargets ? 0 : formation.livingHold) *
     (0.45 + Math.sin(elapsedTime * 1.2 + buffers.phases[index]) * 0.25);
   const holdWaveX = Math.sin(elapsedTime * 0.8 + y * 0.2 + buffers.phases[index]) * living;
   const holdWaveY = Math.cos(elapsedTime * 0.7 + x * 0.12 + buffers.phases[index]) * living;
-  const strength = formation.shapeStrength * 0.028 * escapeScale;
+  const strength = formation.holdStrength * 0.028 * escapeScale;
   const cursorEscape = escapeBird
     ? cursorForce(x, y, z, cursor, {
         ...settings,
@@ -707,6 +870,123 @@ function formationForce(
     dy * strength + holdWaveY * 0.012 + cursorEscape[1] * 0.045 + (y / outwardLength + x * 0.025) * burstScale,
     dz * strength * 0.45 + cursorEscape[2] * 0.025 + (z / outwardLength) * burstScale * 0.55,
   ] as const;
+}
+
+function formationForce(
+  buffers: FlockBuffers,
+  settings: FlockSettings,
+  cursor: Vector3,
+  index: number,
+  x: number,
+  y: number,
+  z: number,
+  elapsedTime: number,
+  maskFields?: FlockMaskFields,
+) {
+  if (
+    settings.formation.formationMode === "fieldGuide" &&
+    !settings.settling &&
+    !(settings.locked && settings.logoLockMode !== "off")
+  ) {
+    return fieldGuideForce(
+      buffers,
+      settings,
+      cursor,
+      index,
+      x,
+      y,
+      z,
+      elapsedTime,
+      maskFields,
+    );
+  }
+
+  return targetSpringFormationForce(
+    buffers,
+    settings,
+    cursor,
+    index,
+    x,
+    y,
+    z,
+    elapsedTime,
+    maskFields,
+  );
+}
+
+function stepZeroForceHold(
+  buffers: FlockBuffers,
+  settings: FlockSettings,
+  cursor: Vector3,
+  elapsedTime: number,
+  dt: number,
+  maskFields?: FlockMaskFields,
+) {
+  for (let index = 0; index < buffers.count; index += 1) {
+    const offset = index * 3;
+    const x = buffers.positions[offset];
+    const y = buffers.positions[offset + 1];
+    const z = buffers.positions[offset + 2];
+    let velocityX = buffers.velocities[offset] * 0.58;
+    let velocityY = buffers.velocities[offset + 1] * 0.58;
+    let velocityZ = buffers.velocities[offset + 2] * 0.58;
+    const formation = formationForce(
+      buffers,
+      {
+        ...settings,
+        cursorForce: 0,
+        macroMotion: 0,
+        formation: {
+          ...settings.formation,
+          formationMode: "targetSpring",
+          holdStrength: settings.formation.settleStrength,
+          edgeEscape: 0,
+          livingHold: 0,
+          burstProgress: 0,
+        },
+      },
+      cursor,
+      index,
+      x,
+      y,
+      z,
+      elapsedTime,
+      maskFields,
+    );
+
+    velocityX += formation[0] * dt * 60 * 3.2;
+    velocityY += formation[1] * dt * 60 * 3.2;
+    velocityZ += formation[2] * dt * 60 * 3.2;
+    [velocityX, velocityY, velocityZ] = limitVelocity(
+      velocityX,
+      velocityY,
+      velocityZ,
+      0,
+      0.2,
+    );
+
+    buffers.velocities[offset] = velocityX;
+    buffers.velocities[offset + 1] = velocityY;
+    buffers.velocities[offset + 2] = velocityZ;
+    buffers.positions[offset] += velocityX * dt * 60;
+    buffers.positions[offset + 1] += velocityY * dt * 60;
+    buffers.positions[offset + 2] += velocityZ * dt * 60;
+  }
+}
+
+function formationMotionScale(settings: FlockSettings) {
+  if (
+    settings.formation.formationMode !== "fieldGuide" ||
+    settings.locked ||
+    settings.settling
+  ) {
+    return 1;
+  }
+
+  const progress = clamp(settings.formation.formationProgress, 0, 1);
+  const guide = clamp(settings.formation.guideStrength, 0, 1.5);
+
+  return clamp(1 - progress * guide * 0.35, 0.48, 1);
 }
 
 function stepBoids(
@@ -832,6 +1112,7 @@ function stepBoids(
       cohesionZ = cohesionZ * inverseNeighbors - z;
     }
 
+    const motionScale = formationMotionScale(settings);
     const cursorSteer = cursorForce(x, y, z, cursor, settings);
     const macro = macroWave(x, y, z, elapsedTime, settings);
 
@@ -839,24 +1120,24 @@ function stepBoids(
       (separationX * 0.1 +
         alignmentX * 0.043 +
         cohesionX * 0.0029 * settings.cohesion +
-        cursorSteer[0] * 0.03 +
-        macro[0]) *
+        cursorSteer[0] * 0.03 * motionScale +
+        macro[0] * motionScale) *
       dt *
       60;
     velocityY +=
       (separationY * 0.1 +
         alignmentY * 0.043 +
         cohesionY * 0.0029 * settings.cohesion +
-        cursorSteer[1] * 0.03 +
-        macro[1]) *
+        cursorSteer[1] * 0.03 * motionScale +
+        macro[1] * motionScale) *
       dt *
       60;
     velocityZ +=
       (separationZ * 0.1 +
         alignmentZ * 0.043 +
         cohesionZ * 0.0029 * settings.cohesion +
-        cursorSteer[2] * 0.018 +
-        macro[2]) *
+        cursorSteer[2] * 0.018 * motionScale +
+        macro[2] * motionScale) *
       dt *
       60;
 
@@ -908,7 +1189,8 @@ function stepFlow(
   dt: number,
   maskFields?: FlockMaskFields,
 ) {
-  const strength = 0.014 + settings.cohesion * 0.019;
+  const motionScale = formationMotionScale(settings);
+  const strength = (0.014 + settings.cohesion * 0.019) * motionScale;
 
   for (let index = 0; index < buffers.count; index += 1) {
     const offset = index * 3;
@@ -931,15 +1213,21 @@ function stepFlow(
       Math.sin(y * 0.23 + elapsedTime * 0.43) * 0.8;
 
     velocityX +=
-      (flowX * strength + cursorSteer[0] * 0.018 + macro[0] * 1.18) *
+      (flowX * strength +
+        cursorSteer[0] * 0.018 * motionScale +
+        macro[0] * 1.18 * motionScale) *
       dt *
       60;
     velocityY +=
-      (flowY * strength + cursorSteer[1] * 0.018 + macro[1] * 1.18) *
+      (flowY * strength +
+        cursorSteer[1] * 0.018 * motionScale +
+        macro[1] * 1.18 * motionScale) *
       dt *
       60;
     velocityZ +=
-      (flowZ * strength * 0.58 + cursorSteer[2] * 0.01 + macro[2]) *
+      (flowZ * strength * 0.58 +
+        cursorSteer[2] * 0.01 * motionScale +
+        macro[2] * motionScale) *
       dt *
       60;
 
@@ -999,6 +1287,7 @@ function stepPredator(
     let velocityX = buffers.velocities[offset];
     let velocityY = buffers.velocities[offset + 1];
     let velocityZ = buffers.velocities[offset + 2];
+    const motionScale = formationMotionScale(settings);
     const macro = macroWave(x, y, z, elapsedTime, settings);
     const cursorSteer = cursorForce(x, y, z, cursor, settings);
     const flowX = Math.sin(y * 0.33 + elapsedTime * 0.78) * 0.019;
@@ -1006,15 +1295,21 @@ function stepPredator(
     const flowZ = Math.sin((x + y) * 0.11 - elapsedTime * 0.62) * 0.013;
 
     velocityX +=
-      (flowX * settings.cohesion + cursorSteer[0] * 0.07 + macro[0]) *
+      (flowX * settings.cohesion * motionScale +
+        cursorSteer[0] * 0.07 * motionScale +
+        macro[0] * motionScale) *
       dt *
       60;
     velocityY +=
-      (flowY * settings.cohesion + cursorSteer[1] * 0.07 + macro[1]) *
+      (flowY * settings.cohesion * motionScale +
+        cursorSteer[1] * 0.07 * motionScale +
+        macro[1] * motionScale) *
       dt *
       60;
     velocityZ +=
-      (flowZ * settings.cohesion + cursorSteer[2] * 0.042 + macro[2]) *
+      (flowZ * settings.cohesion * motionScale +
+        cursorSteer[2] * 0.042 * motionScale +
+        macro[2] * motionScale) *
       dt *
       60;
 

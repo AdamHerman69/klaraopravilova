@@ -216,7 +216,12 @@ export default function FlockScene({
 
     const dt = Math.min(delta, 0.034) * settings.speed;
 
-    if (!settings.paused) {
+    const frozenLogo =
+      settings.locked &&
+      settings.logoLockMode === "freeze" &&
+      !settings.settling;
+
+    if (!settings.paused && !frozenLogo) {
       stepFlock(
         buffers,
         settings,

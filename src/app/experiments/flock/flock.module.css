@@ -245,16 +245,37 @@
   text-transform: uppercase;
 }
 
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lockState {
+  min-height: 22px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(17, 24, 31, 0.1);
+  color: rgba(16, 21, 27, 0.64);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
 .modeTabs,
 .presetTabs,
 .interactionTabs,
-.usageTabs {
+.usageTabs,
+.lockTabs {
   display: grid;
   gap: 6px;
 }
 
 .modeTabs,
-.interactionTabs {
+.interactionTabs,
+.lockTabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -270,7 +291,9 @@
 .presetTabs button,
 .interactionTabs button,
 .usageTabs button,
-.actionRow button {
+.lockTabs button,
+.actionRow button,
+.advancedToggle {
   min-width: 0;
   height: 34px;
   border: 1px solid rgba(25, 34, 43, 0.16);
@@ -291,7 +314,9 @@
 .presetTabs button:hover,
 .interactionTabs button:hover,
 .usageTabs button:hover,
-.actionRow button:hover {
+.lockTabs button:hover,
+.actionRow button:hover,
+.advancedToggle:hover {
   background: rgba(255, 255, 255, 0.62);
   border-color: rgba(25, 34, 43, 0.28);
 }
@@ -299,10 +324,21 @@
 .modeTabs button.activeTab,
 .presetTabs button.activeTab,
 .interactionTabs button.activeTab,
-.usageTabs button.activeTab {
+.usageTabs button.activeTab,
+.lockTabs button.activeTab {
   background: rgba(17, 24, 31, 0.9);
   border-color: rgba(17, 24, 31, 0.92);
   color: #f8fbff;
+}
+
+.advancedToggle {
+  width: 100%;
+}
+
+.advancedPanel {
+  display: grid;
+  gap: 11px;
+  padding-top: 2px;
 }
 
 .scenarioNote {
@@ -428,7 +464,9 @@
   .presetTabs button,
   .interactionTabs button,
   .usageTabs button,
-  .actionRow button {
+  .lockTabs button,
+  .actionRow button,
+  .advancedToggle {
     height: 32px;
     font-size: 11px;
   }
