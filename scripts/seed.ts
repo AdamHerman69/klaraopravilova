@@ -7,13 +7,13 @@ const client = getCliClient({apiVersion: '2026-05-23'})
 const assetsDirectory = path.join(process.cwd(), 'scripts', 'seed-assets')
 
 const localString = (cs: string, en: string) => [
-  {_key: 'cs', _type: 'internationalizedArrayStringValue', value: cs},
-  {_key: 'en', _type: 'internationalizedArrayStringValue', value: en},
+  {_key: 'cs-translation', _type: 'internationalizedArrayStringValue', language: 'cs', value: cs},
+  {_key: 'en-translation', _type: 'internationalizedArrayStringValue', language: 'en', value: en},
 ]
 
 const localText = (cs: string, en: string) => [
-  {_key: 'cs', _type: 'internationalizedArrayTextValue', value: cs},
-  {_key: 'en', _type: 'internationalizedArrayTextValue', value: en},
+  {_key: 'cs-translation', _type: 'internationalizedArrayTextValue', language: 'cs', value: cs},
+  {_key: 'en-translation', _type: 'internationalizedArrayTextValue', language: 'en', value: en},
 ]
 
 async function getOrUploadImage(filename: string) {

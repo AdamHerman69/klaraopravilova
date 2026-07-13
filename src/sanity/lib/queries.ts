@@ -1,7 +1,7 @@
 import {groq} from 'next-sanity'
 
 const localized = (field: string) =>
-  `coalesce(${field}[_key == $language][0].value, ${field}[_key == "cs"][0].value, ${field}[0].value)`
+  `coalesce(${field}[language == $language || _key == $language][0].value, ${field}[language == "cs" || _key == "cs"][0].value, ${field}[0].value)`
 
 export const siteSettingsQuery = groq`
   *[_type == "siteSettings"][0] {
