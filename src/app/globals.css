@@ -147,7 +147,7 @@ h1 {
 
 .hero h1 {
   max-width: 640px;
-  font-size: clamp(66px, 8.2vw, 138px);
+  font-size: clamp(66px, 7vw, 118px);
 }
 
 h2 {
