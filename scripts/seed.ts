@@ -35,7 +35,7 @@ async function getOrUploadImage(filename: string) {
 function image(assetId: string, key: string, csAlt: string, enAlt: string) {
   return {
     _key: key,
-    _type: 'image',
+    _type: 'galleryImage',
     asset: {_type: 'reference', _ref: assetId},
     alt: localString(csAlt, enAlt),
   }
