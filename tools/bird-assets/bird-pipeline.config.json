@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "generation": {
+    "imageModel": "gpt-image-2",
+    "imageSize": "1536x1024",
+    "imageQuality": "medium",
+    "videoModel": "gen4.5",
+    "videoRatio": "1280:720",
+    "videoDurationSeconds": 5,
+    "variantsPerState": 2,
+    "requestTimeoutMs": 900000
+  },
+  "processing": {
+    "extractionFps": 12,
+    "analysisWidth": 320,
+    "normalizedWidth": 192,
+    "normalizedHeight": 128,
+    "subjectFill": 0.82,
+    "matteWhitePoint": 246,
+    "matteBlackPoint": 112,
+    "componentAlphaThreshold": 36,
+    "framesPerCycle": 6,
+    "minCycleFrames": 4,
+    "maxCycleFrames": 12,
+    "candidatesPerClip": 3
+  },
+  "atlas": {
+    "cellWidth": 32,
+    "cellHeight": 24,
+    "padding": 2,
+    "columns": 12,
+    "powerOfTwo": true
+  },
+  "states": [
+    {
+      "id": "side-flap",
+      "label": "Side flap",
+      "view": "side",
+      "motion": "flap",
+      "mirrorable": true,
+      "referencePrompt": "A single European starling in strict side profile, centered in frame, wings in a neutral mid-stroke position, anatomically correct compact body and pointed beak, isolated against a perfectly even pure white background, no ground, no shadow, no environment, no motion blur, documentary wildlife reference, locked orthographic telephoto view.",
+      "videoPrompt": "The starling remains centered at a constant size and flies steadily in place with a natural repeating wingbeat. Strict side profile. Locked camera. The body stays stable while only the wings and tail move naturally. Perfectly even white background.",
+      "defaultFps": 9
+    },
+    {
+      "id": "approach-flap",
+      "label": "Approach camera",
+      "view": "toward",
+      "motion": "flap",
+      "mirrorable": false,
+      "referencePrompt": "A single European starling flying directly toward the camera, centered symmetrical frontal view from slightly below, wings in a neutral mid-stroke position, anatomically correct, isolated against a perfectly even pure white background, no ground, no shadow, no environment, no motion blur, documentary wildlife reference, locked telephoto camera.",
+      "videoPrompt": "The starling remains centered and flies directly toward the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background.",
+      "defaultFps": 10
+    },
+    {
+      "id": "depart-flap",
+      "label": "Depart camera",
+      "view": "away",
+      "motion": "flap",
+      "mirrorable": false,
+      "referencePrompt": "A single European starling seen directly from behind while flying away from the camera, centered symmetrical view from slightly below, wings in a neutral mid-stroke position, anatomically correct, isolated against a perfectly even pure white background, no ground, no shadow, no environment, no motion blur, documentary wildlife reference, locked telephoto camera.",
+      "videoPrompt": "The starling remains centered and flies directly away from the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background.",
+      "defaultFps": 10
+    },
+    {
+      "id": "side-glide",
+      "label": "Side glide",
+      "view": "side",
+      "motion": "glide",
+      "mirrorable": true,
+      "referencePrompt": "A single European starling gliding in strict side profile with wings naturally extended, centered in frame, anatomically correct compact body and pointed beak, isolated against a perfectly even pure white background, no ground, no shadow, no environment, no motion blur, documentary wildlife reference, locked orthographic telephoto view.",
+      "videoPrompt": "The starling remains centered and glides steadily in strict side profile. Wings stay extended with only subtle feather, tail and balance corrections. Locked camera, constant apparent size, perfectly even white background.",
+      "defaultFps": 5
+    },
+    {
+      "id": "side-bank",
+      "label": "Bank and turn",
+      "view": "bank",
+      "motion": "bank",
+      "mirrorable": true,
+      "referencePrompt": "A single European starling beginning a natural banking turn, seen from the side and slightly below, one wing visually higher than the other, centered in frame, anatomically correct, isolated against a perfectly even pure white background, no ground, no shadow, no environment, no motion blur, documentary wildlife reference, locked telephoto camera.",
+      "videoPrompt": "The starling remains centered while performing one controlled banking motion and returning toward a neutral flight attitude. Natural wing and tail corrections, stable anatomy, locked camera, constant apparent size, perfectly even white background.",
+      "defaultFps": 8
+    }
+  ]
+}

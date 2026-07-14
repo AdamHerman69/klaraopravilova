@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "bird": "tsx tools/bird-assets/src/cli.ts",
+    "bird:smoke": "tsx tools/bird-assets/src/cli.ts smoke",
     "sanity": "sanity",
     "seed": "sanity exec scripts/seed.ts --with-user-token"
   },
@@ -24,11 +26,16 @@
     "three": "^0.184.0"
   },
   "devDependencies": {
+    "@runwayml/sdk": "^4.10.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "openai": "^6.46.0",
+    "sharp": "^0.35.3",
+    "tsx": "^4.23.1",
     "typescript": "^5"
   }
 }
