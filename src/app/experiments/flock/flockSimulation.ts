@@ -83,6 +83,9 @@ export type FlockSettings = {
   speed: number;
   macroMotion: number;
   depthSpread: number;
+  spriteBirds: boolean;
+  spriteBirdPercentage: number;
+  spriteBirdScale: number;
   midBirds: boolean;
   paused: boolean;
   debug: boolean;

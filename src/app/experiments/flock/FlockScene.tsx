@@ -7,6 +7,7 @@ import {
   type FlockMaskFields,
   type FlockSettings,
 } from "./flockSimulation";
+import AnimatedBirdLayer from "./AnimatedBirdLayer";
 
 type RuntimeStats = {
   fps: number;
@@ -293,6 +294,19 @@ export default function FlockScene({
         geometry={geometry}
         material={material}
         ref={pointsRef}
+      />
+      <AnimatedBirdLayer
+        buffers={buffers}
+        enabled={settings.spriteBirds}
+        frozen={
+          settings.locked &&
+          settings.logoLockMode === "freeze" &&
+          !settings.settling
+        }
+        paused={settings.paused}
+        percentage={settings.spriteBirdPercentage}
+        resetSeed={resetSeed}
+        scale={settings.spriteBirdScale}
       />
       {settings.midBirds ? (
         <instancedMesh
