@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "runId": "birds-20260714T132829Z-wx8muo",
+  "createdAt": "2026-07-14T13:52:34.022Z",
+  "synthetic": false,
+  "generation": {
+    "imageModel": "gpt-image-2",
+    "imageSize": "1536x1024",
+    "imageQuality": "medium",
+    "videoModel": "gen4.5",
+    "videoRatio": "1280:720",
+    "videoDurationSeconds": 5,
+    "variantsPerState": 2,
+    "requestTimeoutMs": 900000
+  },
+  "processing": {
+    "extractionFps": 12,
+    "analysisWidth": 320,
+    "normalizedWidth": 192,
+    "normalizedHeight": 128,
+    "subjectFill": 0.82,
+    "matteWhitePoint": 246,
+    "matteBlackPoint": 112,
+    "componentAlphaThreshold": 36,
+    "framesPerCycle": 6,
+    "minCycleFrames": 4,
+    "maxCycleFrames": 12,
+    "candidatesPerClip": 3
+  },
+  "selection": {
+    "version": 1,
+    "runId": "birds-20260714T132829Z-wx8muo",
+    "selections": [
+      {
+        "clipId": "side-flap-v01",
+        "candidateId": "side-flap-v01-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "side-flap-v02",
+        "candidateId": "side-flap-v02-c01",
+        "include": true,
+        "approved": false
+      },
+      {
+        "clipId": "approach-flap-v01",
+        "candidateId": "approach-flap-v01-c01",
+        "include": true,
+        "approved": false
+      },
+      {
+        "clipId": "approach-flap-v02",
+        "candidateId": "approach-flap-v02-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "depart-flap-v01",
+        "candidateId": "depart-flap-v01-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "depart-flap-v02",
+        "candidateId": "depart-flap-v02-c01",
+        "include": true,
+        "approved": false
+      }
+    ]
+  },
+  "sourceVideos": [
+    {
+      "id": "side-flap-v01",
+      "stateId": "side-flap",
+      "variant": 1,
+      "path": "videos/side-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and flies steadily in place with a natural repeating wingbeat. Strict side profile. Locked camera. The body stays stable while only the wings and tail move naturally. Perfectly even white background. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "fac8e013-8391-49f4-b115-8ce6c217b5eb"
+    },
+    {
+      "id": "side-flap-v02",
+      "stateId": "side-flap",
+      "variant": 2,
+      "path": "videos/side-flap-v02.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and flies steadily in place with a natural repeating wingbeat. Strict side profile. Locked camera. The body stays stable while only the wings and tail move naturally. Perfectly even white background. Natural variation 2; preserve the specified view and stable anatomy.",
+      "taskId": "1c25b8c3-5aa3-49cf-b917-62d701a19614"
+    },
+    {
+      "id": "approach-flap-v01",
+      "stateId": "approach-flap",
+      "variant": 1,
+      "path": "videos/approach-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly toward the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "140c5c69-17b5-4e8e-8043-7cdb56d20083"
+    },
+    {
+      "id": "approach-flap-v02",
+      "stateId": "approach-flap",
+      "variant": 2,
+      "path": "videos/approach-flap-v02.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly toward the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 2; preserve the specified view and stable anatomy.",
+      "taskId": "3d250833-4cf3-4133-88ac-52efc0b0a9d5"
+    },
+    {
+      "id": "depart-flap-v01",
+      "stateId": "depart-flap",
+      "variant": 1,
+      "path": "videos/depart-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly away from the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "1402e82d-7094-4910-a5a8-f56c8bf49ac8"
+    },
+    {
+      "id": "depart-flap-v02",
+      "stateId": "depart-flap",
+      "variant": 2,
+      "path": "videos/depart-flap-v02.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly away from the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 2; preserve the specified view and stable anatomy.",
+      "taskId": "dcd48cdb-a753-4634-9cdd-fafcbf81e4ff"
+    }
+  ]
+}

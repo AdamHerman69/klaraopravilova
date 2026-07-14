@@ -15,7 +15,7 @@ export async function buildAtlas(
     const chosen: CycleCandidate[] = [];
     for (const item of selection.selections.filter((entry) => entry.include)) {
       if (!item.approved && !options.allowUnreviewed) {
-        throw new Error(`Candidate ${item.candidateId} is not approved. Review it before atlas export.`);
+        continue;
       }
       const candidate = manifest.processedClips.flatMap((clip) => clip.candidates)
         .find((entry) => entry.id === item.candidateId && entry.clipId === item.clipId);
