@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated bird pipeline runs and local source assets
+/tools/bird-assets/runs/
+/tools/bird-assets/inputs/references/*
+!/tools/bird-assets/inputs/references/.gitkeep

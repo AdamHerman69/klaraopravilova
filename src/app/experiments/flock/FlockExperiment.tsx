@@ -175,6 +175,10 @@ function settingsFromScenario(
     speed: scenario.speed,
     macroMotion: scenario.macroMotion,
     depthSpread: scenario.depthSpread,
+    spriteBirds: current?.spriteBirds ?? true,
+    spriteBirdPercentage: current?.spriteBirdPercentage ?? 0.5,
+    spriteBirdScale: current?.spriteBirdScale ?? 0.3,
+    spriteWingbeat: current?.spriteWingbeat ?? 2.5,
     midBirds: scenario.midBirds,
     paused: current?.paused ?? false,
     debug: current?.debug ?? false,
@@ -514,6 +518,7 @@ export default function FlockExperiment() {
       speed: 0.76,
       macroMotion: 0.32,
       depthSpread: 0.62,
+      spriteBirds: false,
       midBirds: false,
       mask: {
         ...current.mask,
@@ -1467,6 +1472,72 @@ export default function FlockExperiment() {
               />
             </label>
 
+            <label className={styles.control} title="Percentage of simulated particles that also render as animated atlas silhouettes. The point flock remains the dense background mass.">
+              <span>Animated birds</span>
+              <output>
+                {settings.spriteBirdPercentage.toFixed(1)}% ·{" "}
+                {Math.round(
+                  settings.particleCount *
+                    (settings.spriteBirdPercentage / 100),
+                ).toLocaleString("cs-CZ")}
+              </output>
+              <input
+                aria-label="Animated bird percentage"
+                disabled={!settings.spriteBirds}
+                max="4"
+                min="0.1"
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    spriteBirdPercentage: Number(event.target.value),
+                  }))
+                }
+                step="0.1"
+                type="range"
+                value={settings.spriteBirdPercentage}
+              />
+            </label>
+
+            <label className={styles.control} title="World-space size of the animated silhouettes. Keep this low so they read as occasional nearby birds, not a second flock layer.">
+              <span>Animated bird size</span>
+              <output>{settings.spriteBirdScale.toFixed(2)}</output>
+              <input
+                aria-label="Animated bird size"
+                disabled={!settings.spriteBirds}
+                max="0.8"
+                min="0.08"
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    spriteBirdScale: Number(event.target.value),
+                  }))
+                }
+                step="0.02"
+                type="range"
+                value={settings.spriteBirdScale}
+              />
+            </label>
+
+            <label className={styles.control} title="Visual playback speed for each six-frame wingbeat loop. Individual birds vary slightly around this value to avoid synchronized motion.">
+              <span>Wingbeat</span>
+              <output>{settings.spriteWingbeat.toFixed(1)} Hz</output>
+              <input
+                aria-label="Wingbeat frequency"
+                disabled={!settings.spriteBirds}
+                max="6"
+                min="0.5"
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    spriteWingbeat: Number(event.target.value),
+                  }))
+                }
+                step="0.5"
+                type="range"
+                value={settings.spriteWingbeat}
+              />
+            </label>
+
             <div className={styles.actionRow}>
               <button onClick={playScenario} title="Play the currently selected usage scenario animation." type="button">
                 Play scenario
@@ -1487,6 +1558,20 @@ export default function FlockExperiment() {
                   type="checkbox"
                 />
                 Mid birds
+              </label>
+              <label title="Render a small percentage of the flock as real animated bird silhouettes from the generated texture atlas. Uses one instanced draw call.">
+                <input
+                  aria-label="Animated birds"
+                  checked={settings.spriteBirds}
+                  onChange={(event) =>
+                    setSettings((current) => ({
+                      ...current,
+                      spriteBirds: event.target.checked,
+                    }))
+                  }
+                  type="checkbox"
+                />
+                Animated birds
               </label>
               <label title="Pause the whole simulation without changing current settings.">
                 <input

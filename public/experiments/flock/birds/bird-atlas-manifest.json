@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "runId": "birds-20260714T132829Z-wx8muo",
+  "createdAt": "2026-07-15T12:35:45.879Z",
+  "synthetic": false,
+  "generation": {
+    "imageModel": "gpt-image-2",
+    "imageSize": "1536x1024",
+    "imageQuality": "medium",
+    "videoModel": "gen4.5",
+    "videoRatio": "1280:720",
+    "videoDurationSeconds": 5,
+    "variantsPerState": 1,
+    "requestTimeoutMs": 900000
+  },
+  "processing": {
+    "extractionFps": 24,
+    "analysisWidth": 320,
+    "normalizedWidth": 192,
+    "normalizedHeight": 128,
+    "subjectFill": 0.82,
+    "matteWhitePoint": 246,
+    "matteBlackPoint": 112,
+    "componentAlphaThreshold": 36,
+    "framesPerCycle": 12,
+    "minCycleFrames": 8,
+    "maxCycleFrames": 24,
+    "candidatesPerClip": 3
+  },
+  "selection": {
+    "version": 1,
+    "runId": "birds-20260714T132829Z-wx8muo",
+    "selections": [
+      {
+        "clipId": "approach-flap-v02",
+        "candidateId": "approach-flap-v02-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "oblique-030-flap-v01",
+        "candidateId": "oblique-030-flap-v01-c02",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "oblique-060-flap-v01",
+        "candidateId": "oblique-060-flap-v01-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "side-flap-v01",
+        "candidateId": "side-flap-v01-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "oblique-120-flap-v01",
+        "candidateId": "oblique-120-flap-v01-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "oblique-150-flap-v01",
+        "candidateId": "oblique-150-flap-v01-c01",
+        "include": true,
+        "approved": true
+      },
+      {
+        "clipId": "depart-flap-v01",
+        "candidateId": "depart-flap-v01-c03",
+        "include": true,
+        "approved": true
+      }
+    ]
+  },
+  "sourceVideos": [
+    {
+      "id": "side-flap-v01",
+      "stateId": "side-flap",
+      "variant": 1,
+      "path": "videos/side-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and flies steadily in place with a natural repeating wingbeat. Strict side profile. Locked camera. The body stays stable while only the wings and tail move naturally. Perfectly even white background. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "fac8e013-8391-49f4-b115-8ce6c217b5eb"
+    },
+    {
+      "id": "side-flap-v02",
+      "stateId": "side-flap",
+      "variant": 2,
+      "path": "videos/side-flap-v02.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and flies steadily in place with a natural repeating wingbeat. Strict side profile. Locked camera. The body stays stable while only the wings and tail move naturally. Perfectly even white background. Natural variation 2; preserve the specified view and stable anatomy.",
+      "taskId": "1c25b8c3-5aa3-49cf-b917-62d701a19614"
+    },
+    {
+      "id": "approach-flap-v01",
+      "stateId": "approach-flap",
+      "variant": 1,
+      "path": "videos/approach-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly toward the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "140c5c69-17b5-4e8e-8043-7cdb56d20083"
+    },
+    {
+      "id": "approach-flap-v02",
+      "stateId": "approach-flap",
+      "variant": 2,
+      "path": "videos/approach-flap-v02.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly toward the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 2; preserve the specified view and stable anatomy.",
+      "taskId": "3d250833-4cf3-4133-88ac-52efc0b0a9d5"
+    },
+    {
+      "id": "depart-flap-v01",
+      "stateId": "depart-flap",
+      "variant": 1,
+      "path": "videos/depart-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly away from the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "1402e82d-7094-4910-a5a8-f56c8bf49ac8"
+    },
+    {
+      "id": "depart-flap-v02",
+      "stateId": "depart-flap",
+      "variant": 2,
+      "path": "videos/depart-flap-v02.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered and flies directly away from the camera without changing its apparent size. Natural symmetrical repeating wingbeat. Locked camera. Stable body, moving wings and subtle tail correction only. Perfectly even white background. Natural variation 2; preserve the specified view and stable anatomy.",
+      "taskId": "dcd48cdb-a753-4634-9cdd-fafcbf81e4ff"
+    },
+    {
+      "id": "oblique-030-flap-v01",
+      "stateId": "oblique-030-flap",
+      "variant": 1,
+      "path": "videos/oblique-030-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and preserves the exact thirty degree three-quarter approach angle, with its projected beak pointing left. It performs a smooth natural repeating wingbeat at roughly two complete cycles per second. Locked camera. Stable anatomy and body orientation; only wings and subtle tail correction move. Perfectly even white background, no motion blur. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "91222be0-aeab-45ac-8a13-e48d4ba84d3f"
+    },
+    {
+      "id": "oblique-060-flap-v01",
+      "stateId": "oblique-060-flap",
+      "variant": 1,
+      "path": "videos/oblique-060-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and preserves the exact sixty degree three-quarter approach angle, with its projected beak pointing left. It performs a smooth natural repeating wingbeat at roughly two complete cycles per second. Locked camera. Stable anatomy and body orientation; only wings and subtle tail correction move. Perfectly even white background, no motion blur. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "26df5c81-f4d6-47d7-8364-43041870581e"
+    },
+    {
+      "id": "oblique-120-flap-v01",
+      "stateId": "oblique-120-flap",
+      "variant": 1,
+      "path": "videos/oblique-120-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and preserves the exact one hundred twenty degree three-quarter departure angle, with its projected beak pointing left. It performs a smooth natural repeating wingbeat at roughly two complete cycles per second. Locked camera. Stable anatomy and body orientation; only wings and subtle tail correction move. Perfectly even white background, no motion blur. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "c9075f65-dade-4240-ab2a-44fab7e77ad3"
+    },
+    {
+      "id": "oblique-150-flap-v01",
+      "stateId": "oblique-150-flap",
+      "variant": 1,
+      "path": "videos/oblique-150-flap-v01.mp4",
+      "source": "runway",
+      "model": "gen4.5",
+      "prompt": "The starling remains centered at a constant size and preserves the exact one hundred fifty degree three-quarter departure angle, with its projected beak pointing left. It performs a smooth natural repeating wingbeat at roughly two complete cycles per second. Locked camera. Stable anatomy and body orientation; only wings and subtle tail correction move. Perfectly even white background, no motion blur. Natural variation 1; preserve the specified view and stable anatomy.",
+      "taskId": "d9b5d6f9-90ca-4bf9-be65-ad85fb63a18b"
+    }
+  ]
+}
