@@ -307,6 +307,7 @@ export default function FlockScene({
         percentage={settings.spriteBirdPercentage}
         resetSeed={resetSeed}
         scale={settings.spriteBirdScale}
+        wingbeat={settings.spriteWingbeat}
       />
       {settings.midBirds ? (
         <instancedMesh

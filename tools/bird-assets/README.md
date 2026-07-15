@@ -7,6 +7,7 @@ The default state set covers:
 - side wingbeat, mirrorable for left/right flight;
 - flight toward the camera;
 - flight away from the camera;
+- oblique 30, 60, 120 and 150 degree wingbeats for directional interpolation;
 - side glide;
 - banking turn, mirrorable for either direction.
 
@@ -88,7 +89,7 @@ Start with one Runway attempt before producing the full matrix:
 npm run bird -- generate-videos --run latest --state side-flap --variants 1
 ```
 
-Runway receives one reference and one motion-only prompt for each state. The default config produces two variants per state. Existing completed variants are skipped unless `--force` is provided.
+Runway receives one reference and one motion-only prompt for each state. The default config produces one variant per state to keep paid generation deliberate. Existing completed variants are skipped unless `--force` is provided; regenerate only a visibly faulty state.
 
 ### 4. Extract and normalize
 
@@ -103,7 +104,8 @@ This step:
 3. keeps the largest connected subject and removes background noise;
 4. normalizes body position and scale;
 5. searches multiple cycle lengths;
-6. scores loop closure while rejecting effectively static candidates.
+6. scores loop closure while rejecting effectively static candidates;
+7. rotates each exported cycle to a shared wings-up phase anchor.
 
 The light-background matte is intentionally deterministic. If generated footage contains scenery, shadows attached to the subject, or a non-uniform background, regenerate it instead of trying to rescue it automatically.
 
@@ -164,7 +166,7 @@ The intended renderer is one instanced quad geometry, one material, one atlas te
 
 Edit `bird-pipeline.config.json` before creating a run. A run never reads later config changes; create a new run to preserve reproducibility. Important controls are:
 
-- `variantsPerState`: paid Runway attempts per state;
+- `variantsPerState`: paid Runway attempts per state; the default is one and retries should target only a faulty state;
 - `extractionFps`: source sampling density;
 - `framesPerCycle`: frames exported for every runtime loop;
 - cycle length range: periods considered by automatic candidate search;

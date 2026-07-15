@@ -44,12 +44,23 @@ export async function buildAtlas(
       const frames: AtlasMetadata["variants"][number]["frames"] = [];
 
       for (const framePath of candidate.framePaths) {
+        const frameInset = 1;
         const column = slot % columns;
         const row = Math.floor(slot / columns);
         const x = column * slotWidth + config.padding;
         const y = row * slotHeight + config.padding;
         const input = await sharp(resolveInside(runRoot(manifest.runId), framePath))
-          .resize(config.cellWidth, config.cellHeight, { fit: "contain" })
+          .resize(config.cellWidth - frameInset * 2, config.cellHeight - frameInset * 2, {
+            fit: "contain",
+            background: { r: 0, g: 0, b: 0, alpha: 0 },
+          })
+          .extend({
+            top: frameInset,
+            bottom: frameInset,
+            left: frameInset,
+            right: frameInset,
+            background: { r: 0, g: 0, b: 0, alpha: 0 },
+          })
           .png()
           .toBuffer();
         composites.push({ input, left: x, top: y });
@@ -71,6 +82,7 @@ export async function buildAtlas(
         stateId: state.id,
         label: state.label,
         view: state.view,
+        viewAngleDegrees: state.viewAngleDegrees,
         motion: state.motion,
         mirrorable: state.mirrorable,
         defaultFps: state.defaultFps,

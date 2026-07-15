@@ -86,6 +86,7 @@ export type FlockSettings = {
   spriteBirds: boolean;
   spriteBirdPercentage: number;
   spriteBirdScale: number;
+  spriteWingbeat: number;
   midBirds: boolean;
   paused: boolean;
   debug: boolean;

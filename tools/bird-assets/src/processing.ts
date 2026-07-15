@@ -9,6 +9,7 @@ import { ensureDir, fileExists, listFiles, relativeTo, resolveInside, runCommand
 type AlphaFrame = {
   path: string;
   alpha: Uint8Array;
+  poseScore: number;
 };
 
 export async function processVideos(manifest: BirdRunManifest, force = false): Promise<void> {
@@ -240,7 +241,16 @@ async function findCycleCandidates(
     const { data, info } = await sharp(absolute).resize(48, 32, { fit: "fill" }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const alpha = new Uint8Array(info.width * info.height);
     for (let index = 0; index < alpha.length; index += 1) alpha[index] = data[index * info.channels + 3];
-    frames.push({ path: framePath, alpha });
+    frames.push({
+      path: framePath,
+      alpha,
+      poseScore: wingUpPoseScore(
+        alpha,
+        info.width,
+        info.height,
+        manifest.config.processing.componentAlphaThreshold,
+      ),
+    });
   }
 
   const scored: Array<Omit<CycleCandidate, "id" | "framePaths"> & { frameIndices: number[] }> = [];
@@ -280,16 +290,54 @@ async function findCycleCandidates(
     if (selected.length >= processing.candidatesPerClip) break;
   }
 
-  return selected.map((candidate, index) => ({
-    id: `${clipId}-c${String(index + 1).padStart(2, "0")}`,
-    clipId,
-    startFrame: candidate.startFrame,
-    endFrame: candidate.endFrame,
-    framePaths: candidate.frameIndices.map((frameIndex) => frames[frameIndex].path),
-    loopDifference: round(candidate.loopDifference),
-    motionEnergy: round(candidate.motionEnergy),
-    score: round(candidate.score),
-  }));
+  return selected.map((candidate, index) => {
+    const cycleFrames = candidate.frameIndices.map((frameIndex) => frames[frameIndex]);
+    const anchorIndex = cycleFrames.reduce(
+      (bestIndex, frame, frameIndex) =>
+        frame.poseScore > cycleFrames[bestIndex].poseScore ? frameIndex : bestIndex,
+      0,
+    );
+    const phaseAlignedFrames = [
+      ...cycleFrames.slice(anchorIndex),
+      ...cycleFrames.slice(0, anchorIndex),
+    ];
+
+    return {
+      id: `${clipId}-c${String(index + 1).padStart(2, "0")}`,
+      clipId,
+      startFrame: candidate.startFrame,
+      endFrame: candidate.endFrame,
+      framePaths: phaseAlignedFrames.map((frame) => frame.path),
+      loopDifference: round(candidate.loopDifference),
+      motionEnergy: round(candidate.motionEnergy),
+      score: round(candidate.score),
+    };
+  });
+}
+
+function wingUpPoseScore(
+  alpha: Uint8Array,
+  width: number,
+  height: number,
+  threshold: number,
+): number {
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let index = 0; index < alpha.length; index += 1) {
+    if (alpha[index] < threshold) continue;
+    const x = index % width;
+    const y = Math.floor(index / width);
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+
+  if (maxX < minX || maxY < minY) return 0;
+  return (maxY - minY + 1) / Math.max(1, maxX - minX + 1);
 }
 
 function alphaDifference(left: Uint8Array, right: Uint8Array): number {

@@ -178,6 +178,7 @@ function settingsFromScenario(
     spriteBirds: current?.spriteBirds ?? true,
     spriteBirdPercentage: current?.spriteBirdPercentage ?? 0.5,
     spriteBirdScale: current?.spriteBirdScale ?? 0.3,
+    spriteWingbeat: current?.spriteWingbeat ?? 2.5,
     midBirds: scenario.midBirds,
     paused: current?.paused ?? false,
     debug: current?.debug ?? false,
@@ -1514,6 +1515,26 @@ export default function FlockExperiment() {
                 step="0.02"
                 type="range"
                 value={settings.spriteBirdScale}
+              />
+            </label>
+
+            <label className={styles.control} title="Visual playback speed for each six-frame wingbeat loop. Individual birds vary slightly around this value to avoid synchronized motion.">
+              <span>Wingbeat</span>
+              <output>{settings.spriteWingbeat.toFixed(1)} Hz</output>
+              <input
+                aria-label="Wingbeat frequency"
+                disabled={!settings.spriteBirds}
+                max="6"
+                min="0.5"
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    spriteWingbeat: Number(event.target.value),
+                  }))
+                }
+                step="0.5"
+                type="range"
+                value={settings.spriteWingbeat}
               />
             </label>
 

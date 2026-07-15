@@ -118,6 +118,14 @@ function validateConfig(config: BirdPipelineConfig): void {
   const ids = new Set<string>();
   for (const state of config.states) {
     if (!state.id || ids.has(state.id)) throw new Error(`Duplicate or empty bird state id: ${state.id}`);
+    if (
+      state.viewAngleDegrees !== undefined &&
+      (!Number.isFinite(state.viewAngleDegrees) ||
+        state.viewAngleDegrees < 0 ||
+        state.viewAngleDegrees > 180)
+    ) {
+      throw new Error(`Bird state ${state.id} has an invalid viewAngleDegrees value.`);
+    }
     ids.add(state.id);
   }
   if (config.processing.framesPerCycle < 2) throw new Error("framesPerCycle must be at least 2.");

@@ -5,6 +5,7 @@ export type BirdStateConfig = {
   id: string;
   label: string;
   view: BirdView;
+  viewAngleDegrees?: number;
   motion: BirdMotion;
   mirrorable: boolean;
   referencePrompt: string;
@@ -134,6 +135,7 @@ export type AtlasMetadata = {
     stateId: string;
     label: string;
     view: BirdView;
+    viewAngleDegrees?: number;
     motion: BirdMotion;
     mirrorable: boolean;
     defaultFps: number;
